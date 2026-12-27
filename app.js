@@ -2779,8 +2779,7 @@
   // 9. LIVING ANIMATED BACKGROUND + 60FPS IDLE GAME LOOP + HEADER CONTROLS
   // --------------------------------------------------------------------------
   const bgCanvas = document.getElementById('ambientBgCanvas');
-  const bgMotionBtn = document.getElementById('bgMotionBtn');
-  let bgMotionEnabled = !prefersReducedMotion();
+  const bgMotionEnabled = true;
 
   const BG_MOODS = {
     astar: { primary: [16, 185, 129], secondary: [14, 165, 233], accent: [251, 191, 36] },
@@ -3019,7 +3018,7 @@
             isGliding ||
             arena.ripples.length > 0 ||
             (arena.pathRevealStart > 0 && now - arena.pathRevealStart < 700) ||
-            (bgMotionEnabled && !prefersReducedMotion());
+            bgMotionEnabled;
           if (hasFx) {
             renderArenaBoardOnly();
           }
@@ -3038,17 +3037,6 @@
     },
     { passive: true }
   );
-
-  if (bgMotionBtn) {
-    bgMotionBtn.setAttribute('aria-pressed', String(bgMotionEnabled));
-    bgMotionBtn.textContent = bgMotionEnabled ? 'Nền động: Bật' : 'Nền động: Tắt';
-    bgMotionBtn.addEventListener('click', () => {
-      bgMotionEnabled = !bgMotionEnabled;
-      bgMotionBtn.setAttribute('aria-pressed', String(bgMotionEnabled));
-      bgMotionBtn.textContent = bgMotionEnabled ? 'Nền động: Bật' : 'Nền động: Tắt';
-      if (!bgMotionEnabled) drawAmbientFrame(0, arena.animTime);
-    });
-  }
 
   const soundToggleBtn = document.getElementById('soundToggleBtn');
   soundToggleBtn.addEventListener('click', () => {
