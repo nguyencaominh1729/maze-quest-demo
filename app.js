@@ -1037,7 +1037,7 @@
       btn.className = 'level-card' + (c.id === arena.caseId ? ' is-active' : '');
       btn.style.setProperty('--i', String(idx));
       const sub = c.parsed.ok
-        ? `${c.maze.rows}×${c.maze.cols} · tường ${fmtPct(c.maze.wallRatio * 100)}`
+        ? `${c.maze.rows}×${c.maze.cols} · ${fmtPct(c.maze.wallRatio * 100)} tường`
         : `Lỗi ${c.parsed.statusName}`;
       const tag = !c.parsed.ok
         ? 'Exit 2'
@@ -1426,6 +1426,7 @@
       dialogueBadge.className = 'dialogue-pill tabular-num';
       dialogueBadge.textContent = `${arena.manualSteps} bước`;
       dialogueText.innerHTML = arena.manualMsg;
+      compassRow.hidden = true;
       compassRow.innerHTML = '';
       if (boardMicroLegend) {
         boardMicroLegend.innerHTML =
@@ -1564,6 +1565,7 @@
     // Single AI Mode (A* / BFS / DFS)
     raceDialogueGrid.hidden = true;
     dialogueText.hidden = false;
+    compassRow.hidden = false;
     const sr = getSnappedResult(rec.id, arena.mode, arena.dfsOrder);
     recordStepEffects(sr, arena.frame, arena.mode);
     const dlg = buildStepDialogue(arena.mode, sr, arena.frame, m);
@@ -1634,7 +1636,7 @@
         ? `<div class="stat-tile is-wide"><span>So với BFS (${fmtInt(rec.bfs.exploredCount)} ô)</span><strong class="is-astar">Tiết kiệm ${fmtInt(rec.bfs.exploredCount - sr.exploredCount)} ô (−${fmtPct(rec.astarSavingsPct)})</strong></div>`
         : arena.mode === 'dfs'
           ? `<div class="stat-tile is-wide"><span>Chuẩn ngắn nhất (expected.csv)</span><strong>${rec.expectedSteps !== null ? rec.expectedSteps + ' bước' : rec.bfs.steps + ' bước'}</strong></div>`
-          : `<div class="stat-tile is-wide"><span>Tỷ lệ mở bản đồ</span><strong class="is-bfs">${fmtPct((sr.exploredCount / m.walkableCount) * 100)} (${fmtInt(sr.exploredCount)}/${fmtInt(m.walkableCount)} ô trống)</strong></div>`;
+          : `<div class="stat-tile is-wide"><span>Tỷ lệ mở bản đồ</span><strong class="is-bfs">${fmtPct((sr.exploredCount / m.walkableCount) * 100)} (${fmtInt(sr.exploredCount)} / ${fmtInt(m.walkableCount)} ô)</strong></div>`;
 
     hudStats.innerHTML =
       `<div class="stat-tile"><span>Độ dài đường đi</span><strong class="${colorCls}">${stepDisplay}</strong></div>` +
@@ -1748,7 +1750,6 @@
         arena.accum -= step;
         arena.frame = Math.min(arena.maxFrame, arena.frame + step);
         if (arena.speed <= 8) playSfx('step');
-        triggerDialoguePulse();
         renderArena();
         if (arena.frame >= arena.maxFrame) {
           stopAiPlay();
